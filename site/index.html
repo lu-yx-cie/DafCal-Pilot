@@ -44,6 +44,7 @@ section{padding-block:clamp(72px,9vw,136px)}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px 28px;margin-top:52px}#site .feat p{margin-top:6px}
 .not{padding-top:0}.not .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 88px;align-items:center}.not .w::before{content:"";grid-column:1/-1;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);margin-bottom:clamp(40px,6vw,88px)}#site .not p{font-size:20px;margin:0}#download{padding-top:0}
 .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}.dl>div{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,3vw,44px)}.dl ol{padding-left:24px;margin:26px 0 0}.dl li{margin:10px 0;padding-left:6px}
+@media(min-width:761px){.dl:has(>[hidden])>:first-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;align-content:start}.dl:has(>[hidden]) ol{grid-area:1/2/span 4;margin:0}}
 .mut2{color:var(--mut)}#site .dl .mut2{font-size:16px}footer{padding-block:34px 52px;font-size:16px}
 @media(max-width:1060px){#br{display:none}#site #life{font-size:clamp(34px,6.4vw,56px)}.two2,.not .w,.pick{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.film{grid-template-columns:minmax(0,1fr)}.film .shot{height:640px}.film li:not(:nth-child(2)) .shot{height:260px}}
 @media(max-width:860px){#site #life{top:50px;left:5%;right:5%;max-width:none;font-size:clamp(28px,7.6vw,44px)}#stage{height:980px}#stage #pro{right:3%;width:min(440px,94%);top:156px;height:796px}#stage #pro.min{height:auto}}
@@ -93,7 +94,7 @@ The strongest evidence comes from sleep spindles, </textarea></div></div><div id
 <section id="download"><div class="w"><h2>Get DafCal</h2><div class="dl">
 <div><h3>For Mac</h3><p id="mac-p">A small app for macOS 13 or later, on Apple and Intel Macs. It works offline: built-in rules do the replanning and read what you type.</p><p style="margin-top:24px"><a class="go" id="mac" hidden>Download for Mac</a><span id="mac-no" class="mut2">The Mac download will open here once its website is live.</span></p>
 <ol><li>Unzip it and move DafCal to Applications.</li><li>Open it. Apple hasn’t notarized the app yet, so macOS will stop it the first time.</li><li>In System Settings, go to Privacy &amp; Security and choose Open Anyway.</li><li>Press Option + Shift + D to show or hide it from anywhere.</li></ol></div>
-<div><h3>From Claude, for Mac and Windows</h3><p>Install this page as a floating app from the Claude desktop app. Here, Claude AI reads whatever you type and rewrites the plan with you.</p><p style="margin-top:24px"><button class="go" id="inst" hidden>Install the floating app</button><span id="inst-no" class="mut2">Open this page in the Claude desktop app to see the install button.</span></p>
+<div id="from-claude" hidden><h3>From Claude, for Mac and Windows</h3><p>Install this page as a floating app from the Claude desktop app. Here, Claude AI reads whatever you type and rewrites the plan with you.</p><p style="margin-top:24px"><button class="go" id="inst" hidden>Install the floating app</button><span id="inst-no" class="mut2">Open this page in the Claude desktop app to see the install button.</span></p>
 <ol><li>Install it, then open DafCal from your apps.</li><li>Press Float on top and allow it.</li><li>Allow the menu bar item and shortcut if you want them.</li></ol><p class="mut2">When you press Send, your message and your next two weeks go to Claude.</p></div></div></div></section>
 <footer><div class="w">DafCal, the dream agentic floating calendar.</div></footer>
 </div>
@@ -134,7 +135,9 @@ const web=()=>{U.demo=true;U.onReal=own;H.sample=()=>{S=heal(JSON.parse(sample()
  go('t-own').onclick=()=>{A.setup();stage.scrollIntoView({behavior:'smooth',block:'center'})};
  go('lt').oninput=()=>shoot('late');for(const k in SHOTS)shoot(k);setInterval(()=>{go('mbc').textContent=new Date().toLocaleTimeString([],{weekday:'short',hour:'numeric',minute:'2-digit'})},1000);
  let st='';for(let i=0;i<110;i++)st+=`<circle cx="${(i*61.8)%100}%" cy="${(i*37.7)%100}%" r="${.6+i%4*.35}" fill="#EEF2FF" opacity="${.35+i%5*.13}"/>`;go('stars').innerHTML=st;go('logo').innerHTML=mark('lg');
- const url=document.querySelector('meta[name=dafcal-download]').content;if(url){go('mac').href=url;go('mac').hidden=false;go('mac-no').hidden=true}};
+ const url=document.querySelector('meta[name=dafcal-download]').content;if(url){go('mac').href=url;go('mac').hidden=false;go('mac-no').hidden=true}
+ // Installing from Claude only works on Claude, so the public site leaves that card out
+ else go('from-claude').hidden=false};
 const app=d=>{document.body.prepend(go('pro'));go('site').remove();startClaude(d)};
 (async()=>{const c=window.claude;if(!c?.use)return web();
  // The demo shows at once. In the installed app the window API answers, and the page becomes the app
