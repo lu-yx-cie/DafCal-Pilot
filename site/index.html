@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DafCal</title>
+<meta name="claude:search" content="DafCal is a see-through floating calendar and day planner that replans the day when plans slip. When a block ends unticked it asks whether it was finished and offers four ways out: done, continue until a time, squeeze into the end of the day, or move to the clearest hours tomorrow. It checks in every five minutes. The page is a live demo on a pretend desktop, coloured by twelve skies that follow the clock, with a Mac download.">
+<meta name="description" content="On plan or off plan, you're covered. A floating calendar that finds a new time for whatever slips.">
+<meta name="dafcal-download" content="download/DafCal-mac.zip">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","menu-bar","shortcuts","notifications"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Wittgenstein:wght@400..700&family=Schibsted+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{--ground:color-mix(in oklab,var(--sea) 26%,var(--card));margin:0;background:var(--ground);color:var(--ink);font:18px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+#site h1,#site h2,#site h3{margin:0;font-family:var(--disp);font-weight:var(--dw);font-variation-settings:var(--dv);letter-spacing:-.015em;word-spacing:.07em;text-wrap:balance}
+#site h1{font-size:clamp(46px,7.6vw,108px);line-height:1.07;max-width:11.6ch}#site h2{font-size:clamp(36px,4.8vw,66px);line-height:1.04;max-width:18ch}#site h3{font-size:25px;line-height:1.25;letter-spacing:-.008em}
+#site p{margin:16px 0 0;max-width:56ch;text-wrap:pretty}#site a{color:inherit}.w{max-width:1280px;margin:0 auto;padding-inline:max(4.5vw,20px)}
+.go{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:14px;min-height:52px;padding:0 25px;background:var(--ac);color:var(--onac)!important;font:600 17px var(--sans);text-decoration:none;cursor:pointer}.go:hover{filter:brightness(1.1)}.go.q{background:color-mix(in srgb,var(--card) 72%,transparent);border-color:color-mix(in srgb,var(--ink) 22%,transparent);color:var(--ink)!important}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.sky{position:relative;overflow:hidden;background:radial-gradient(60% 34% at calc(var(--sx,.8)*100%) calc(var(--sy,.2)*46%),var(--glow1,#fff8),transparent 72%),linear-gradient(var(--top),var(--sky) 34%,var(--sea) 72%,var(--ground))}
+#stars{position:absolute;inset:0;width:100%;height:60%;opacity:var(--stars);-webkit-mask:linear-gradient(90deg,#0000 48%,#000 72%);mask:linear-gradient(90deg,#0000 48%,#000 72%)}
+#sun,#moon{position:absolute;width:clamp(64px,8vw,116px);aspect-ratio:1;border-radius:50%;translate:-50% -50%;left:calc(var(--sx,.8)*100%);top:calc(var(--sy,.12)*760px);background:var(--sun);box-shadow:0 0 90px 24px var(--glow1,#fff8);opacity:calc((.7 - var(--sy,.1))*9)}
+#moon{left:82%;top:calc(var(--my,.2)*900px);opacity:var(--moon,0);background:#F4F1E6;width:clamp(44px,5vw,74px);box-shadow:0 0 60px 8px #e2eaff44}
+nav{position:relative;display:flex;gap:10px 32px;align-items:center;flex-wrap:wrap;padding-block:22px;font-size:16px;font-weight:500}nav b{display:flex;align-items:center;gap:11px;font-size:27px;font-family:var(--disp);font-weight:var(--dw);font-variation-settings:var(--dv);letter-spacing:-.01em;margin-right:auto}nav svg{width:34px;height:34px}nav a{text-decoration:none}nav a:not(.go):hover{text-decoration:underline;text-underline-offset:5px}nav .go{min-height:42px;padding:0 18px;font-size:16px}
+.lead{position:relative;padding-block:clamp(44px,8vw,120px) clamp(56px,8vw,112px)}#site .lead p{font-size:clamp(18px,1.6vw,22px);line-height:1.5;margin-top:26px;max-width:47ch;font-weight:450}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+#stage{position:relative;height:890px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,var(--w1),var(--w2) 46%,var(--w3) 78%,var(--w4));box-shadow:0 50px 90px -46px #04101acc;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.mb{position:absolute;inset:0 0 auto;height:32px;display:flex;align-items:center;gap:20px;padding:0 16px;font-size:14px;background:color-mix(in srgb,var(--card) 74%,transparent)}.mb span:last-child{margin-left:auto}
+#site #life{position:absolute;left:4%;top:72px;font-size:clamp(40px,6vw,86px);line-height:1.06;max-width:7em;color:#fff;text-shadow:0 2px 30px #04203a66,0 1px 3px #04203a55}
+#br{position:absolute;left:4%;width:min(600px,54%);bottom:48px;height:330px;border-radius:11px;overflow:hidden;display:flex;flex-direction:column;background:#fff;color:#17232B;box-shadow:0 24px 50px -24px #04101acc}#br::before{content:"";flex:none;height:38px;background:radial-gradient(circle 6px at 22px 19px,#ff6058 96%,#0000),radial-gradient(circle 6px at 42px 19px,#ffbd2e 96%,#0000),radial-gradient(circle 6px at 62px 19px,#28c840 96%,#0000),#ECF0F2}
+#pg{flex:1;overflow:auto;padding:22px 28px}#site #pg h3{margin:0 0 10px}#pg textarea{width:100%;height:76%;border:0;outline:0;resize:none;font:17px/1.65 var(--sans);color:#17232B;background:#fff}
+#stage #pro{position:absolute;right:4%;top:50px;width:440px;height:812px;z-index:3}#stage #pro.min{height:auto}#stage #card{box-shadow:0 30px 60px -26px #04101acc}#site #pro p{margin:0;max-width:none}#site #pro h3{font-size:21px}#site #pro .bt{margin-top:10px}#site #pro .pc h3{font-size:26px;letter-spacing:-.005em;margin:2px 0 5px}#site #pro #say{margin:0 2px 9px}
+.try{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.try .go{min-height:46px;font-size:16px;padding:0 18px}#site #samp{font-size:16px;max-width:none}.demo{position:relative;padding-bottom:clamp(64px,8vw,110px)}
+section{padding-block:clamp(72px,9vw,136px)}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 88px;align-items:center}
+.ways{margin:30px 0 0}.ways div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 24px;padding:17px 0;border-top:1px solid color-mix(in srgb,var(--ink) 24%,transparent)}.ways dt{font-weight:650}.ways dd{margin:0}
+.shot{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(165deg,var(--w1),var(--w2) 42%,var(--w3) 78%,var(--w4))}.shot #pro{position:absolute;left:50%;translate:-50% 0;top:44px;bottom:44px;width:min(440px,calc(100% - 32px))}.shot #pro.min{bottom:auto}.shot{content-visibility:auto}.shot .pc,.shot .pc *{animation:none!important}.shot:not(:has(.paper)) #card{-webkit-backdrop-filter:none;backdrop-filter:none}.shot #card{box-shadow:0 26px 50px -24px #04101abb}
+#s-pop{height:720px}#s-late{height:640px;margin-top:14px}#s-sky{height:760px}.crop{height:400px;margin-bottom:22px}.crop #pro{top:26px;bottom:auto;height:640px;width:calc(100% - 44px)}
+.paper{position:absolute;left:18px;right:18px;top:22px;bottom:-20px;border-radius:12px;background:var(--card);color:var(--ink);padding:46px 22px;font-size:16px;line-height:1.75}.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;border-radius:12px 12px 0 0;background:radial-gradient(circle 5px at 18px 15px,#ff6058 94%,#0000),radial-gradient(circle 5px at 36px 15px,#ffbd2e 94%,#0000),radial-gradient(circle 5px at 54px 15px,#28c840 94%,#0000),var(--soft)}
+.pull label{display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:20px}#lt{width:100%;height:44px;accent-color:var(--ac);margin:6px 0 0}
+.five{background:linear-gradient(170deg,color-mix(in oklab,var(--w4) 30%,#07131D),#07131D 70%);color:#EAF6F8}.film{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:52px 0 0;padding:0;list-style:none}.film h3{margin-top:22px!important}#site .film li>p{margin-top:6px;color:#A9C4CC}.film .shot{height:800px}.film .shot #pro{top:58px;bottom:28px}
+.pick{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;margin-top:48px}#twelve{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#twelve button{border:0;border-radius:18px;min-height:120px;padding:14px 16px;display:flex;align-items:flex-end;text-align:left;font:600 15px/1.25 var(--sans);cursor:pointer;color:#0D2833}#twelve .d{color:#fff}#twelve button:hover{filter:brightness(1.05)}#twelve [aria-pressed=true]{outline:3px solid var(--now);outline-offset:3px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px 28px;margin-top:52px}#site .feat p{margin-top:6px}
+.not{padding-top:0}.not .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 88px;align-items:center}.not .w::before{content:"";grid-column:1/-1;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent);margin-bottom:clamp(40px,6vw,88px)}#site .not p{font-size:20px;margin:0}#download{padding-top:0}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px}.dl>div{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,3vw,44px)}.dl ol{padding-left:24px;margin:26px 0 0}.dl li{margin:10px 0;padding-left:6px}
+.mut2{color:var(--mut)}#site .dl .mut2{font-size:16px}footer{padding-block:34px 52px;font-size:16px}
+@media(max-width:1060px){#br{display:none}#site #life{font-size:clamp(34px,6.4vw,56px)}.two2,.not .w,.pick{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.film{grid-template-columns:minmax(0,1fr)}.film .shot{height:640px}.film li:not(:nth-child(2)) .shot{height:260px}}
+@media(max-width:860px){#site #life{top:50px;left:5%;right:5%;max-width:none;font-size:clamp(28px,7.6vw,44px)}#stage{height:980px}#stage #pro{right:3%;width:min(440px,94%);top:156px;height:796px}#stage #pro.min{height:auto}}
+@media(max-width:760px){.feat,.dl{grid-template-columns:minmax(0,1fr)}nav a:not(.go){display:none}#stage,.shot{margin-inline:-10px}.shot #pro{width:min(440px,calc(100% - 20px))}.ways div{grid-template-columns:minmax(0,1fr)}#twelve button{min-height:92px;padding:12px}}
+</style>
+</head>
+<body>
+<div id="site">
+<div class="sky"><svg id="stars" aria-hidden="true"></svg><i id="sun" aria-hidden="true"></i><i id="moon" aria-hidden="true"></i>
+<div class="w"><nav><b><span id="logo"></span>DafCal</b><a href="#slip">When you slip</a><a href="#checkins">Check-ins</a><a href="#skies">Skies</a><a class="go" href="#download">Download</a></nav>
+<div class="lead"><h1>On plan or off&nbsp;plan, you’re covered.</h1><p>DafCal works every second, whether your plan is pushed or holding perfectly. It floats over everything you do, asks when something slips, and finds it a new time. Exceptionally organized.</p><div class="cta"><a class="go" href="#demo">Try it here</a><a class="go q" href="#download">Download for Mac</a></div></div></div>
+<div class="w demo" id="demo"><div id="stage"><div class="mb"><b>Notes</b><span>File</span><span>Edit</span><span id="mbc"></span></div><h2 id="life">Life moves.<br>Now your plan does too.</h2>
+<div id="br"><div id="pg"><h3>Psych essay: sleep and memory</h3><textarea id="doc" aria-label="Essay draft">Sleep does more than rest the brain. While we sleep, the hippocampus replays the day and hands it to the cortex for keeping.
+
+The strongest evidence comes from sleep spindles, </textarea></div></div><div id="pro"></div></div>
+<div class="try"><button class="go" id="t-end">Miss a task</button><button class="go q" id="t-late">Run 30 minutes late</button><button class="go q" id="t-ping">Watch a check-in</button><button class="go q" id="t-sky">Next sky</button><button class="go q" id="t-own">Make it mine</button></div>
+<p id="samp">This plan and desktop are samples. Drag the window anywhere by its top edge, tap any task to move it, or open the grid and pull blocks around.</p></div></div>
+
+<section id="slip"><div class="w two2"><div><h2>Four ways out of falling behind</h2><p>When a block ends and you haven’t ticked it, the question comes to you. It stays until you answer. Every choice has a real time on it, and Undo brings the old plan back.</p><dl class="ways">
+<div><dt>Yes, done</dt><dd>Ticked. The day carries on.</dd></div>
+<div><dt>Continue until</dt><dd>Pick when you’ll stop. Everything after it slides along.</dd></div>
+<div><dt>Squeeze into end of day</dt><dd>It goes after your last block. If tonight is full, flexible blocks give up a few minutes each.</dd></div>
+<div><dt>Move to tomorrow</dt><dd>Not just any gap: the hours you said your head is clearest.</dd></div></dl></div>
+<div class="shot" id="s-pop"></div></div></section>
+
+<section id="shift-it"><div class="w two2"><div class="pull"><label for="lt"><span>Running late by</span><output id="lo"></output></label><input type="range" id="lt" min="0" max="90" step="15" value="30"><div class="shot" id="s-late"></div></div>
+<div><h2>One slip never takes the whole day</h2><p>Everything flexible shifts in order. Fixed plans, like a call or a class, stay exactly where they are.</p><p>Drag a block, stretch its edge, tap for 15 minutes or tomorrow, or type “move gym to 7pm, add 2h essay tomorrow”. What no longer fits today goes to the next real gap.</p></div></div></section>
+
+<section id="checkins" class="five"><div class="w"><h2>Every five minutes, it shows up</h2><p>A calendar you forgot to open can’t help. This one opens itself, then gets out of the way.</p>
+<ol class="film"><li><div class="shot" id="s-a"><div class="paper">Sleep does more than rest the brain. While we sleep, the hippocampus replays the day and hands it to the cortex for keeping. The strongest evidence comes from sleep spindles, short bursts that line up with those replays.<br><br>People who nap after learning a list recall more of it than people who stay awake. The gain is largest for the items they were told would matter, which suggests the brain chooses what to keep.<br><br>What is still unclear is whether spindles cause the gain, or only mark it.</div></div><h3>Out of the way</h3><p>Collapsed, hidden or nearly invisible while you work.</p></li>
+<li><div class="shot" id="s-b"><div class="paper">Sleep does more than rest the brain. While we sleep, the hippocampus replays the day and hands it to the cortex for keeping. The strongest evidence comes from sleep spindles, short bursts that line up with those replays.<br><br>People who nap after learning a list recall more of it than people who stay awake. The gain is largest for the items they were told would matter, which suggests the brain chooses what to keep.<br><br>What is still unclear is whether spindles cause the gain, or only mark it.</div></div><h3>In front of you</h3><p>It opens, turns solid, and shows what’s on now and what’s left. Your keyboard stays with your work.</p></li>
+<li><div class="shot" id="s-c"><div class="paper">Sleep does more than rest the brain. While we sleep, the hippocampus replays the day and hands it to the cortex for keeping. The strongest evidence comes from sleep spindles, short bursts that line up with those replays.<br><br>People who nap after learning a list recall more of it than people who stay awake. The gain is largest for the items they were told would matter, which suggests the brain chooses what to keep.<br><br>What is still unclear is whether spindles cause the gain, or only mark it.</div></div><h3>Gone again</h3><p>After 20 seconds it goes back to how you left it. If you’re using it, or a task was missed, it stays.</p></li></ol>
+<p>Change it to every 10, 15, 30 or 60 minutes, or turn it off. It’s silent while you sleep, and one tap keeps it quiet for an hour.</p></div></section>
+
+<section id="skies"><div class="w"><h2>Twelve skies, one for every hour you’re in</h2><p>The window follows your clock from first light to midnight, blending as it goes. Each task sits on the colour of its own time. Pick a sky to see it.</p><div class="pick"><div class="shot" id="s-sky"></div><div id="twelve"></div></div></div></section>
+
+<section id="features"><div class="w"><h2>Also on board</h2><div class="feat">
+<div><div class="shot crop" id="s-month"></div><h3>Two weeks, three weeks, a month</h3><p>Switch the calendar with one tap. A small bar under each date shows how much of it you finished.</p></div>
+<div><div class="shot crop" id="s-bar"></div><h3>Your whole day in one bar</h3><p>Every block on a strip of sky, with a line for right now.</p></div>
+<div><div class="shot crop" id="s-build"></div><h3>A plan in a few answers</h3><p>Say what’s due and how long it takes. You’ll see whether two weeks can hold it before anything is booked.</p></div>
+<div><div class="shot crop" id="s-faint"><div class="paper">Sleep does more than rest the brain. While we sleep, the hippocampus replays the day and hands it to the cortex for keeping. The strongest evidence comes from sleep spindles, short bursts that line up with those replays.<br><br>People who nap after learning a list recall more of it than people who stay awake. The gain is largest for the items they were told would matter, which suggests the brain chooses what to keep.<br><br>What is still unclear is whether spindles cause the gain, or only mark it.</div></div><h3>As faint as you like</h3><p>Slide from solid to invisible, in every sky, and keep working underneath.</p></div>
+<div><div class="shot crop" id="s-you"></div><h3>Future You</h3><p>Swap the logo for an avatar that looks like you. It greets you, helps you start, and becomes your app icon.</p></div>
+<div><div class="shot crop" id="s-week"></div><h3>Your calendars</h3><p>Open an .ics file from Google, Apple or Outlook Calendar, and export the same way.</p></div></div></div></section>
+
+<section class="not"><div class="w"><h2>It never looks at your screen</h2><p>DafCal doesn’t track your apps, tabs or typing. It needs no account and no special access. On a Mac, your plan is one file on your computer.</p></div></section>
+
+<section id="download"><div class="w"><h2>Get DafCal</h2><div class="dl">
+<div><h3>For Mac</h3><p id="mac-p">A small app for macOS 13 or later, on Apple and Intel Macs. It works offline: built-in rules do the replanning and read what you type.</p><p style="margin-top:24px"><a class="go" id="mac" hidden>Download for Mac</a><span id="mac-no" class="mut2">The Mac download will open here once its website is live.</span></p>
+<ol><li>Unzip it and move DafCal to Applications.</li><li>Open it. Apple hasn’t notarized the app yet, so macOS will stop it the first time.</li><li>In System Settings, go to Privacy &amp; Security and choose Open Anyway.</li><li>Press Option + Shift + D to show or hide it from anywhere.</li></ol></div>
+<div><h3>From Claude, for Mac and Windows</h3><p>Install this page as a floating app from the Claude desktop app. Here, Claude AI reads whatever you type and rewrites the plan with you.</p><p style="margin-top:24px"><button class="go" id="inst" hidden>Install the floating app</button><span id="inst-no" class="mut2">Open this page in the Claude desktop app to see the install button.</span></p>
+<ol><li>Install it, then open DafCal from your apps.</li><li>Press Float on top and allow it.</li><li>Allow the menu bar item and shortcut if you want them.</li></ol><p class="mut2">When you press Send, your message and your next two weeks go to Claude.</p></div></div></div></section>
+<footer><div class="w">DafCal, the dream agentic floating calendar.</div></footer>
+</div>
+<script src="core.js"></script><script src="avatar.js"></script><script src="app.js"></script><script src="host.js"></script>
+<script>
+{
+const go=id=>document.getElementById(id);
+// A believable plan around the current time, never saved
+const sample=()=>{const s=fresh(),h=Math.max(150,Math.min(1395,Math.floor(mins()/15)*15)),T=today();S=s;s.ready=true;s.name='Maya';s.op=80;s.best='morning';
+ s.wake=Math.min(420,h-150);s.sleep=Math.max(1380,Math.min(1440,h+150));
+ add('Morning swim',T,h-150,h-105,'body',{done:{[T]:1}});add('Read the sleep study',T,h-90,h-40,'meet',{done:{[T]:1}});add('Psych essay, first draft',T,h-15,h+45,'big',{note:'Start from the spindle result.'});if(h+105<=1440)add('Call with Sam',T,h+60,h+90,'people',{fix:true});if(h+150<=1440)add('Slides for Thursday',T,h+105,h+150,'deep');
+ add('Seminar',plus(T,-7),600,690,'meet',{rep:'days',on:[1,3],fix:true,skip:{[T]:1}});
+ for(const[n,t,a,z,c]of[[1,'Psych essay, second draft',480,590,'big'],[1,'Gym',1020,1080,'body'],[2,'Psych essay, final pass',480,570,'big'],[2,'Groceries',990,1035,'errand'],[3,'Portfolio page',780,900,'deep'],[3,'Dinner with Noor',1140,1230,'people'],[4,'Long walk',540,630,'rest'],[5,'Statistics problem set',780,900,'deep'],[6,'Gym',1020,1080,'body'],[8,'Lab write-up',780,900,'deep'],[10,'Lab write-up, finish',480,600,'big']])add(t,plus(T,n),a,z,c);
+ for(const o of occ(T))s.fired['go'+o.id+o.s]=1;s.fired.d=T;
+ s.todo=[{id:uid(),t:'Reply to the scholarship email',m:30},{id:uid(),t:'Book the dentist',m:15}];s.dl=[{id:uid(),t:'Psych essay',d:plus(T,3),done:false},{id:uid(),t:'Lab write-up',d:plus(T,11),done:false}];return JSON.stringify(s)};
+const own=()=>{if(U.sample){U.sample=false;S=fresh();U.undo=[];U.redo=[];calm();const s=stored();if(s){const j=heal(JSON.parse(s));if(j.ready)S=j}go('samp').textContent='This is your own plan now. It saves by itself.'}};
+// Every step below is the real window, drawn by the app at a sample moment
+const at=(h,m,s=0)=>{const d=new Date();d.setHours(h,m,s,0);clock.now=()=>new Date(d);sample();S.sky='auto';S.ping=0},pulse=()=>U.pulse={until:1e15,clear:false,must:true};
+const SHOTS={pop(){at(15,5);const o=occ(today()).find(x=>x.t.startsWith('Read'));delete o.e.done;S.op=96},
+ late(){at(14,5);S.view='day';const n=+go('lt').value;if(n)pushRest(n);go('lo').textContent=n?len(n):'nothing yet'},
+ a(){at(14,4,40);S.min=true;S.op=20},b(){at(14,5);S.op=20;pulse()},c(){at(14,5,21);S.min=true;S.op=20},
+ sky(){const h=[12,16.5,17.5,18.5,19.25,19.75,20.5,22,4.5,5.25,6,7.5][Math.round(wrap(skyGoal()))%12];at(Math.floor(h),h%1*60+5)},
+ month(){at(14,5);S.span='m';for(let i=1;i<25;i++)add('Study',plus(today(),-i),540,600+i%4*20,'deep',i%5?{done:{[plus(today(),-i)]:1}}:{})},bar(){at(17,35)},build(){at(14,5);U.W=newW();U.mode='setup';U.step=4;U.W.tasks=[{t:'Psych essay',h:6,due:plus(today(),7),star:true},{t:'Lab write-up',h:4,due:plus(today(),11),star:false}]},faint(){at(14,5);S.op=10},you(){at(14,5);S.name='You';S.av.on=true;U.mode='panel'},week(){at(14,5);S.view='week'}};
+const shoot=k=>still(go('s-'+k),SHOTS[k]);
+const web=()=>{U.demo=true;U.onReal=own;H.sample=()=>{S=heal(JSON.parse(sample()));U.sample=true;U.day=today();localStorage.removeItem(KEY);go('samp').textContent='Back to the sample plan. Nothing was saved.';draw()};let was=null;try{was=JSON.parse(stored()||'null')}catch{}
+ U.sample=!was?.ready;start(U.sample?sample():stored());if(!U.sample)go('samp').textContent='Welcome back. This is your own plan, and it saves by itself.';
+ const p=go('pro'),stage=go('stage');let d=null;p.addEventListener('pointerdown',e=>{const orb=e.target.closest('#orb');if(e.button||!(orb||e.target.closest('[data-drag]')&&!e.target.closest('button,input')))return;const r=p.getBoundingClientRect(),q=stage.getBoundingClientRect();d={x:e.clientX-r.left+q.left,y:e.clientY-r.top+q.top,sx:e.clientX,sy:e.clientY,w:q.width-r.width,h:q.height-90};U.moved=false});
+ addEventListener('pointermove',e=>{if(!d)return;if(!U.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)return;U.moved=true;p.style.right='auto';p.style.left=Math.max(0,Math.min(d.w,e.clientX-d.x))+'px';p.style.top=Math.max(34,Math.min(d.h,e.clientY-d.y))+'px'});addEventListener('pointerup',()=>{d=null;setTimeout(()=>{U.moved=false},30)});
+ const show=()=>{S.min=false;if(U.mode!=='setup')U.mode=null;U.pick=null;U.day=today();S.view='list';U.later={};U.cont=null;calm();stage.scrollIntoView({behavior:'smooth',block:'center'})};
+ let show1=0;
+ go('t-ping').onclick=()=>{if(show1)return;show();const op=S.op,stay=S.stay;if(!ahead().length)add('Slides for Thursday',today(),Math.floor(mins()),Math.min(1440,Math.floor(mins())+30));
+  S.min=true;S.op=12;draw();show1=setTimeout(()=>{S.stay=7;U.touch=0;checkIn();S.stay=stay;const t=setInterval(()=>{if(U.pulse)return;clearInterval(t);show1=setTimeout(()=>{S.op=op;S.min=false;show1=0;save();draw();say('And back. In real use it does that every '+(S.ping||5)+' minutes.')},2500)},300)},2500)};
+ go('t-late').onclick=()=>{show();if(!ahead().some(o=>!o.fix))return say('It is nearly midnight, so there is nothing left to shift.');A.all(30)};
+ go('t-end').onclick=()=>{show();const h=mins(),o=occ(today()).filter(x=>x.z<=h&&!x.fix&&x.c!=='rest').pop();if(o)delete(o.e.done||{})[o.k];else if(h>45)add('Read the sleep study',today(),Math.floor(h)-40,Math.floor(h)-1);draw()};
+ const T12=go('twelve'),mark12=()=>T12.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',S.sky==='auto'?i===Math.round(wrap(skyGoal()))%12:S.sky===i)),pickSky=n=>{S.sky=n;save();draw();mark12();shoot('sky')};
+ T12.innerHTML=SKIES.map(([n],i)=>`<button class="${[5,6,7,8].includes(i)?'d':''}" style="background:linear-gradient(${blend(i,0)},${blend(i,4)} 38%,${blend(i,1)} 72%,${blend(i,5)} 72.2%,${blend(i,7)})">${n}</button>`).join('');T12.onclick=e=>{const b=e.target.closest('button');if(b)pickSky([...T12.children].indexOf(b))};mark12();
+ go('t-sky').onclick=()=>{pickSky((Math.round(wrap(skyGoal()))+1)%12);say('Sky: '+skyName()+'.')};
+ go('t-own').onclick=()=>{A.setup();stage.scrollIntoView({behavior:'smooth',block:'center'})};
+ go('lt').oninput=()=>shoot('late');for(const k in SHOTS)shoot(k);setInterval(()=>{go('mbc').textContent=new Date().toLocaleTimeString([],{weekday:'short',hour:'numeric',minute:'2-digit'})},1000);
+ let st='';for(let i=0;i<110;i++)st+=`<circle cx="${(i*61.8)%100}%" cy="${(i*37.7)%100}%" r="${.6+i%4*.35}" fill="#EEF2FF" opacity="${.35+i%5*.13}"/>`;go('stars').innerHTML=st;go('logo').innerHTML=mark('lg');
+ const url=document.querySelector('meta[name=dafcal-download]').content;if(url){go('mac').href=url;go('mac').hidden=false;go('mac-no').hidden=true}};
+const app=d=>{document.body.prepend(go('pro'));go('site').remove();startClaude(d)};
+(async()=>{const c=window.claude;if(!c?.use)return web();
+ // The demo shows at once. In the installed app the window API answers, and the page becomes the app
+ const p=c.use('desktop').catch(()=>null),first=await Promise.race([p,new Promise(r=>setTimeout(r,1500,'wait'))]);
+ if(first!=='wait'&&first?.window){app(first);cloud();return claudeAI()}
+ web();claudeAI();cloud();c.use('downloads').then(x=>{if(!x)return;H.save=(n,t)=>x.save({filename:n,data:t});const m=go('mac');if(!m.hidden)return;
+  // On Claude the app travels with the page as text, and is turned back into a zip when asked for
+  const load=()=>window.DAFCAL_ZIP?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='mac-zip.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+  load().then(()=>{m.hidden=false;m.href='#download';go('mac-no').hidden=true;m.onclick=async e=>{e.preventDefault();const n=go('mac-no');n.hidden=true;try{await x.save({filename:'DafCal-mac.zip',data:Uint8Array.from(atob(window.DAFCAL_ZIP),c=>c.charCodeAt(0))})}catch(q){if(q?.code!=='declined'){n.textContent='That could not be saved here. Try opening this page in a browser.';n.hidden=false}}}}).catch(()=>{})}).catch(()=>{});
+ const d=await p;if(d?.window)return location.reload();const st=await d?.install?.state?.().catch(()=>null);if(st!=='available'&&st!=='installed')return;
+ const b=go('inst');b.hidden=false;go('inst-no').hidden=true;if(st==='installed')b.textContent='Open the floating app';b.onclick=async()=>{b.disabled=true;const r=await d.install[st==='installed'&&d.install.open?'open':'request']().catch(()=>null);b.disabled=false;if(r==='installed')b.textContent='Installed. Open it from your apps'}})();
+}
+</script>
+</body>
+</html>
